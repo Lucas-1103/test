@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>【roblox 各種遊戲知識】</title>
+    <style>
+        /* ==========================================================================
+           1. 視覺風格與美學定義 (Cyberpunk Roblox Theme)
+           主要配色：深藍/暗夜紫 (#0f111a)、亮霓虹藍 (#00a2ff)、紅色 (#ef4444)、金色 (#ffd700)、白色 (#ffffff)
+           ========================================================================== */
+        :root {
+            --bg-main: #0f111a;
+            --bg-card: #1a1d2e;
+            --primary: #00a2ff;
+            --primary-hover: #0082cc;
+            --success: #ffd700; /* 金色答對特效 */
+            --success-bg: #1b3a24;
+            --error: #ef4444; /* 紅色答錯特效 */
+            --error-bg: #3d1d1d;
+            --text-main: #ffffff;
+            --text-muted: #8fa0dd;
+            --glow: 0 0 15px rgba(0, 162, 255, 0.6);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, "Microsoft JhengHei";
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-x: hidden;
+            background-image: radial-gradient(circle at 50% 50%, #1e2238 0%, #0f111a 100%);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 650px;
+            background: var(--bg-card);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5), 0 0 1px 1px rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-top: 4px solid var(--primary);
+            transition: transform 0.3s ease;
+        }
+
+        /* 頂部標題 */
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        header h1 {
+            font-size: 2rem;
+            color: var(--text-main);
+            text-shadow: var(--glow);
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .tag {
+            display: inline-block;
+            background: rgba(0, 162, 255, 0.15);
+            color: var(--primary);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            border: 1px solid rgba(0, 162, 255, 0.3);
+            margin-top: 5px;
+        }
+
+        /* 進度與提示 */
+        .status-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 12px 18px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+        }
+
+        .level-badge {
+            font-weight: bold;
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+        .level-easy { color: #00ffcc; background: rgba(0, 255, 204, 0.1); }
+        .level-hard { color: #ff007c; background: rgba(255, 0, 124, 0.1); }
+
+        .progress-bar-box {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--primary), #00ffcc);
+            transition: width 0.4s ease;
+        }
+
+        /* 題目卡片區域 */
+        .quiz-box {
+            display: block;
+        }
+
+        .question-text {
+            font-size: 1.35rem;
+            line-height: 1.5;
+            margin-bottom: 25px;
+            font-weight: 600;
+            word-wrap: break-word;
+        }
+
+        /* 選項按鈕結構 */
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .option-btn {
+            background: rgba(255, 255, 255, 0.03);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 16px 20px;
+            color: var(--text-main);
+            font-size: 1.15rem;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background: rgba(0, 162, 255, 0.08);
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 162, 255, 0.15);
+        }
+
+        .option-btn:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .option-prefix {
+            font-weight: bold;
+            color: var(--primary);
+            margin-right: 12px;
+            font-size: 1.2rem;
+            background: rgba(0, 162, 255, 0.1);
+            width: 32px;
+            height: 32px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        /* 答案凍結與特效樣式 */
+        .option-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .option-btn.correct-ans {
+            background-color: var(--success-bg) !important;
+            border-color: var(--success) !important;
+            color: var(--success) !important;
+            opacity: 1 !important;
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.3);
+        }
+        .option-btn.correct-ans .option-prefix {
+            background: var(--success);
+            color: #000;
+        }
+
+        .option-btn.wrong-ans {
+            background-color: var(--error-bg) !important;
+            border-color: var(--error) !important;
+            color: var(--error) !important;
+            opacity: 1 !important;
+        }
+        .option-btn.wrong-ans .option-prefix {
+            background: var(--error);
+            color: #fff;
+        }
+
+        /* 解答說明面板 */
+        .explanation-box {
+            display: none;
+            background: rgba(255, 255, 255, 0.04);
+            border-left: 4px solid var(--primary);
+            border-radius: 0 8px 8px 0;
+            padding: 15px 20px;
+            margin-bottom: 25px;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .explanation-title {
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 6px;
+            font-size: 1.05rem;
+        }
+
+        .explanation-text {
+            font-size: 0.95rem;
+            line-height: 1.5;
+            color: var(--text-muted);
+        }
+
+        /* 控制按鈕 */
+        .action-btn {
+            width: 100%;
+            background: linear-gradient(135deg, var(--primary), #0066ff);
+            border: none;
+            border-radius: 12px;
+            padding: 16px;
+            color: #fff;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: var(--glow);
+            transition: all 0.2s ease;
+            display: none;
+            text-align: center;
+        }
+
+        .action-btn:hover {
+            background: linear-gradient(135deg, var(--primary-hover), #0052cc);
+            box-shadow: 0 0 20px rgba(0, 162, 255, 0.8);
+        }
+
+        /* 結算畫面 */
+        .result-box {
+            display: none;
+            text-align: center;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            border: 6px solid var(--primary);
+            margin: 20px auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--glow);
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .score-number {
+            font-size: 2.8rem;
+            font-weight: bold;
+            color: var(--success);
+        }
+
+        .score-total {
+            font-size: 1rem;
+            color: var(--text-muted);
+        }
+
+        .comment-box {
+            font-size: 1.25rem;
+            margin: 25px 0;
+            line-height: 1.6;
+            font-weight: 600;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 10px;
+        }
+
+        /* 動態效果 */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ==========================================================================
+           2. RWD 響應式手機版優化
+           ========================================================================== */
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+            .container {
+                padding: 20px 15px;
+                border-radius: 12px;
+            }
+            header h1 {
+                font-size: 1.6rem;
+            }
+            .question-text {
+                font-size: 1.15rem;
+                margin-bottom: 20px;
+            }
+            .option-btn {
+                padding: 12px 15px;
+                font-size: 1rem;
+            }
+            .option-prefix {
+                width: 28px;
+                height: 28px;
+                font-size: 1rem;
+                margin-right: 8px;
+            }
+            .status-container {
+                font-size: 0.95rem;
+                padding: 10px 12px;
+            }
+            .score-circle {
+                width: 130px;
+                height: 130px;
+            }
+            .score-number {
+                font-size: 2.4rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1 id="main-title">【roblox 各種遊戲知識】</h1>
+            <div class="tag">【roblox 各種遊戲知識】</div>
+        </header>
+
+        <div id="quiz-box" class="quiz-box">
+            <div class="status-container">
+                <div>題目：<span id="current-question-num" style="font-weight:bold; color:var(--primary);">1</span> / 15</div>
+                <div id="difficulty-badge" class="level-badge level-easy">基礎挑戰</div>
+                <div>得分：<span id="current-score" style="font-weight:bold; color:var(--success);">0</span></div>
+            </div>
+            
+            <div class="progress-bar-box">
+                <div id="progress-fill" class="progress-bar-fill"></div>
+            </div>
+
+            <div id="question-text" class="question-text">載入題目中...</div>
+
+            <div id="options-list" class="options-list">
+                </div>
+
+            <div id="explanation-box" class="explanation-box">
+                <div class="explanation-title">💡 解答說明與線索：</div>
+                <div id="explanation-text" class="explanation-text">說明文字</div>
+            </div>
+
+            <button id="next-btn" class="action-btn" onclick="nextQuestion()">下一題 ➔</button>
+        </div>
+
+        <div id="result-box" class="result-box">
+            <h2>🧱 挑戰結束！戰績結算 🧱</h2>
+            <div class="score-circle">
+                <div id="final-score" class="score-number">0</div>
+                <div class="score-total">/ 150 分</div>
+            </div>
+            <div id="comment-box" class="comment-box">評语加載中...</div>
+            <button class="action-btn" style="display:block; margin-top:20px;" onclick="restartQuiz()">重新挑戰 ↺</button>
+        </div>
+    </div>
+
+    <script>
+        /* ==========================================================================
+           3. 核心完整題庫陣列 (共 50 題：基礎題 35 題 + 進階題 15 題)
+           提示：若需要更換、刪除或增加題目，只需修改此處陣列即可。
+           注意：出題時，正確答案請固定放在第一個位置(o陣列的第0位)，程式會自動洗牌防作弊。
+           ========================================================================== */
+
+        // --- 基礎題庫 (easyQuestions) 共 35 題 ---
+        const easyQuestions = [
+            { q: "Roblox 平台內通用的官方虛擬貨幣稱為什麼？", o: ["Robux", "Roblox Coin", "Tickets"], a: 0, e: "Robux（常稱羅布克斯或R幣）是 Roblox 系統內唯一的官方付費虛擬貨幣。" },
+            { q: "在經典遊戲《Adopt Me!》中，玩家核心的遊玩樂趣是什麼？", o: ["領養與孵化寵物", "極速賽車與改裝", "第一人稱射擊對決"], a: 0, e: "《Adopt Me!》主要是一款角色扮演與領養、收集、交易可愛寵物的社交模擬遊戲。" },
+            { q: "在許多 Roblox 遊戲中常聽到的社群術語「Noob」通常指什麼？", o: ["新手或黃色外觀的經典形象", "高端付費玩家", "遊戲開發者"], a: 0, e: "Noob 代表新手，在 Roblox 中也常指代具備經典黃色皮膚、藍色上衣和綠色褲子的虛擬外觀。" },
+            { q: "在熱門大作《Brookhaven RP》中，玩家主要進行什麼樣的活動？", o: ["生活模擬與城鎮角色扮演", "建立大型科技工廠", "百人密室大逃殺"], a: 0, e: "《Brookhaven RP》是一款高人氣的角色扮演遊戲，提供房屋、車輛讓玩家在城鎮中模擬日常生活。" },
+            { q: "擁有高人氣的動作格鬥遊戲《Blox Fruits》，其核心戰鬥與世界觀源自哪部動漫？", o: ["航海王 (One Piece)", "火影忍者 (Naruto)", "七龍珠 (Dragon Ball)"], a: 0, e: "《Blox Fruits》的惡魔果實、招式與海賊元素完全取材與致敬知名動漫《航海王》。" },
+            { q: "如果想在電腦上動手製作屬於自己的 Roblox 遊戲地圖，必須使用哪款軟體？", o: ["Roblox Studio", "Roblox Player", "Roblox Engine"], a: 0, e: "Roblox Studio 是官方提供給全球開發者進行 3D 建模與腳本開發的專用免費編輯軟體。" },
+            { q: "在遊玩《Murder Mystery 2》（MM2）時，哪一個職責必須擊敗殺手保護平民？", o: ["警長 (Sheriff)", "平民 (Innocent)", "殺手 (Murderer)"], a: 0, e: "警長是遊戲中唯一在一開始配有槍枝的角色，職責是找出暗藏的殺手並將其射擊淘汰。" },
+            { q: "極具沉浸感的恐怖解謎遊戲《Doors》其核心遊戲機制是什麼？", o: ["開啟一扇扇門並躲避不同的怪物", "收集金幣購買火箭升空", "與其他隊友在擂台上格鬥"], a: 0, e: "《Doors》要求玩家連續通過 100 扇門，並在過程中觀察視覺、聽覺線索來躲避如 Rush、Seek 等怪物的追擊。" },
+            { q: "在電腦網頁端玩 Roblox 遊戲時，跳躍（Jump）的預設鍵盤控制鍵是哪一個？", o: ["空白鍵 (Space)", "Shift 鍵", "Ctrl 鍵"], a: 0, e: "在鍵盤操作中，空白鍵（Spacebar）是所有 Roblox 遊戲中約定俗成的跳躍操作鍵。" },
+            { q: "在經典不衰的《Natural Disaster Survival》中，玩家的主要目標是什麼？", o: ["在各種隨機自然災害中活下來", "打敗巨大的終極魔王", "開採礦物賺取財富"], a: 2, e: "《Natural Disaster Survival》（天災模擬器）要求玩家在限時內，針對火山爆發、海嘯等隨機災害尋找安全處生存。" },
+            { q: "在競技遊戲《BedWars》（床戰）中，要獲得最終勝利的最核心條件是什麼？", o: ["保護自己的床並拆除敵方的床", "看誰擊殺的敵人次數最多", "看誰最快蓋出高塔"], a: 0, e: "《BedWars》中，只要床還在就能無限復活。因此拆除對方的床使其無法復活，是獲得勝利的關鍵。" },
+            { q: "玩家常掛在嘴邊的「Bacon Hair」（培根頭）是指什麼？", o: ["男性的預設髮型外觀", "一種需要花費高額R幣的絕版帽子", "遊戲裡吃了會補血的道具"], a: 0, e: "Roblox 早期經典的男性預設角色髮型，因條紋與色澤酷似培根，而被社群親切地稱為「培根頭」。" },
+            { q: "在《Pet Simulator X》或《Pet Simulator 99》中，快速提升賺錢效率的主要方式是？", o: ["孵化與合成更強力的寵物", "手動拼命點擊草地", "在聊天室找其他人爭吵"], a: 0, e: "《Pet Simulator》系列的核心玩法就是不斷孵化更稀有、攻擊力更高的寵物來自動幫忙啃咬金幣堆與箱子。" },
+            { q: "在電腦上遊玩時，按住滑鼠哪一個鍵並拖曳，可以自由旋轉遊戲視角？", o: ["滑鼠右鍵", "滑鼠左鍵", "滑鼠滾輪點擊"], a: 0, e: "操作慣例中，按住滑鼠右鍵並移動滑鼠，是旋轉、調整角色周遭鏡頭視角的最主要操作方式。" },
+            { q: "在遊戲進行中，按下鍵盤上的哪一個鍵可以快速彈出系統選單與離開遊戲按鈕？", o: ["Esc 鍵", "Enter 鍵", "Tab 鍵"], a: 0, e: "按下鍵盤左上角的 Esc 鍵可以隨時叫出系統設定選單，進行重置角色、調整音量或登出遊戲。" },
+            { q: "在經典鬼抓人遊戲《Hide and Seek Extreme》中，當鬼的玩家被系統稱為什麼？", o: ["It", "Seeker", "Killer"], a: 0, e: "在該遊戲中，負責抓人的鬼會被冠上「It」的稱號，並且擁有特殊的遙控或探測技能。" },
+            { q: "風靡全球的恐怖逃脫遊戲《Piggy》，其恐怖怪物的造型靈感啟發自哪部兒童卡通？", o: ["粉紅豬小妹 (Peppa Pig)", "海綿寶寶 (SpongeBob)", "汪汪隊立大功"], a: 0, e: "《Piggy》最初的造型與角色設定非常明顯地致敬與改編自兒童卡通粉紅豬小妹。" },
+            { q: "高難度挑戰遊戲《Tower of Hell》（地獄之塔）的最終遊玩目標是什麼？", o: ["在有限時間內徒手攀爬到頂端", "挖礦挖到最深的地底層", "擊敗守在塔底的惡魔"], a: 0, e: "《Tower of Hell》是一款完全沒有檢查點（Checkpoint）的垂直障礙障礙賽跑遊戲，目標是時限內爬上塔頂。" },
+            { q: "在網路上註冊一個全新的官方 Roblox 帳號，需要支付多少費用？", o: ["完全免費", "每個月固定扣款", "註冊時需買卡儲值"], a: 0, e: "Roblox 平台採取免費遊玩（Free-to-Play）機制，註冊帳號與下載標準客戶端完全不收任何費用。" },
+            { q: "如果你的角色在遊戲裡卡在牆壁缝隙或發生異常，可以使用選單中什麼功能自救？", o: ["重置角色 (Reset Character)", "檢舉玩家 (Report)", "重新整理網頁"], a: 0, e: "點選選單中的「Reset Character」可讓角色原地重生地點，是擺脫卡點 Bug 的最快內建功能。" },
+            { q: "在許多「Obby」（障礙障礙賽跑）遊戲中，碰到什麼顏色的方塊通常會導致角色立刻亮紅燈死掉？", o: ["通常是紅色（或帶有發光霓虹特效的致命磚）", "藍色透明方塊", "綠色草地方塊"], a: 0, e: "雖然各遊戲設計不同，但絕大部分 Obby 習慣使用紅色霓虹燈或岩漿色來代表致命的「Kill Brick」（致死方塊）。" },
+            { q: "廣受歡迎的經典老牌遊戲《Speed Run 4》屬於什麼類型的遊戲？", o: ["速度與障礙跑跑賽 (Obby)", "卡牌策略對決", "模擬戀愛交友"], a: 0, e: "《Speed Run 4》要求玩家在高速奔跑的狀態下，精準跳過數十個風格迥異的關卡平台。" },
+            { q: "深愛精緻換裝的玩家必玩的《Royale High》是一款什麼主題的校園角色扮演遊戲？", o: ["公主與魔法學院角色扮演", "荒野極限求生訓練營", "高科技太空軍事基地"], a: 0, e: "《Royale High》是以夢幻的皇家魔法學校為背景，主打服飾搭配、舞會社交與精緻生活模擬。" },
+            { q: "如果想要購買新衣服、褲子或配件來裝扮虛擬形象，應該去官方網站的哪裡選購？", o: ["Avatar Shop (頭像商店/型錄)", "Create Dev Hub", "Roblox論壇"], a: 0, e: "Avatar Shop（以前稱為 Catalog）是官方聚集所有虛擬衣服、飾品、表情配件的中央市集。" },
+            { q: "射擊神作《Arsenal》（軍火庫）在玩法上的最大特色是什麼？", o: ["每擊殺一個人就會自動更換下一把武器", "必須在戰場上撿拾物資蓋房子", "全程只能使用冷兵器小刀砍殺"], a: 0, e: "《Arsenal》採用了傳統槍戰的「Gun Game」模式，每當成功淘汰對手，系統會立刻賦予你一把新隨機武器。" },
+            { q: "Roblox 玩家常掛在嘴邊的「Obby」這個字到底是什麼意思？", o: ["障礙賽跑遊戲 (Obstacle Course) 的簡稱", "擁有非常多錢的富豪玩家", "遊戲伺服器當機的意思"], a: 0, e: "Obby 是由 Obstacle Course（障礙跑道）簡化而來的專有名詞，是 Roblox 上數量最龐大的遊戲種類之一。" },
+            { q: "在網頁或遊戲右上角，點擊什麼形狀的標誌可以查看自己還剩多少 Robux 餘額？", o: ["傾斜的六角形鑽石圖示", "圓形的金幣圖示", "正方形的綠色美金紙鈔"], a: 0, e: "Roblox 的 Robux 官方視覺圖標是一個傾斜、中空的六角形幾何符號。" },
+            { q: "在好評如潮的《Theme Park Tycoon 2》中，玩家主要是在模擬經營什麼？", o: ["自己規劃與建造的大型遊樂園", "跨國連鎖披薩店", "深海潛水捕魚場"], a: 0, e: "這是一款極高自由度的大亨（Tycoon）遊戲，允許玩家鋪設雲霄飛車軌道、規劃專屬的遊樂園。" },
+            { q: "在《Restaurant Tycoon 2》中，玩家點選升級廚房或僱用員工是為了？", o: ["經營並擴大自己的餐廳規模", "加快打造火星火箭的速度", "擊退夜晚來偷襲的殭屍"], a: 0, e: "《Restaurant Tycoon 2》是餐廳大亨遊戲，玩家要烹飪、上菜、裝潢，體驗完整的餐飲創業。 " },
+            { q: "在 Roblox 系統中，常常聽到的「R6」和「R15」設定代表什麼意思？", o: ["虛擬形象角色的肢體關節骨骼數量", "遊戲畫面最高支援的畫面刷新率", "防作弊系統的安全防護等級"], a: 0, e: "R6 代表角色身體由 6 個基本部件構成（無法彎曲手肘膝蓋）；R15 則拆分為 15 個關節，動作更細膩。" },
+            { q: "當你在某個遊戲裡達成了非常特別的隱藏成就，畫面上跳出的「Badge」是指什麼？", o: ["遊戲徽章 / 成就證明", "購物折價券", "被系統處處限制的警告"], a: 0, e: "Badge（徽章）是開發者建立的成就系統，玩家達成特定目標時可以永久收藏在個人的簡介頁面上。" },
+            { q: "在電腦上操作時，若要快速開啟遊戲內的「聊天對話框」輸入文字，可以按下哪個快捷鍵？", o: ["斜線 鍵 ( / ) 或 Enter", "空白鍵", "Esc 鍵"], a: 0, e: "按下鍵盤上的 / (Forward Slash) 或是 Enter 鍵，便能立刻將光標聚焦在對話框開始打字。" },
+            { q: "在經典模擬老歌《Work at a Pizza Place》中，下列哪一個職位是「不包含」在裡面的？", o: ["宇宙飛行員", "送貨員 (Delivery)", "收銀員 (Cashier)"], a: 0, e: "該遊戲提供收銀、廚師、包裝、送貨、供應商及經理職位，但並沒有宇宙飛行員這個不符合餐廳的主題。" },
+            { q: "如果在遊戲中遇到其他玩家使用外掛作弊、或者在聊天室惡意罵人，最正確的做法是？", o: ["點選選單中的 Report 進行官方檢舉", "在聊天室用更難聽的話罵回去", "立刻去下載外掛跟對方對抗"], a: 0, e: "保持社群健康，應善用內建的 Report（檢舉）功能向官方回報違規行為，切勿私底下起衝突或以身試法。" },
+            { q: "熱門身法流生存遊戲《Evade》（規避）中，玩家在黑夜中主要是躲避什麼鬼畜怪物？", o: ["會高速移動並播放巨大聲音的迷因圖片 (Nextbot)", "拿著電鋸的史萊姆怪", "會隱身的巨大哥吉拉"], a: 0, e: "《Evade》將網路上爆紅的各式迷因（如2D平面頭像圖片）做成高速追逐玩家的 Nextbot，極具魔性與刺激感。" }
+        ];
+
+        // --- 進階題庫 (hardQuestions) 共 15 題 ---
+        const hardQuestions = [
+            { q: "在 Roblox Studio 中，開發者用來撰寫遊戲邏輯、控制機關與資料存取所使用的程式語言叫什麼？", o: ["Luau", "Python", "C++"], a: 0, e: "Roblox 自主基於 Lua 5.1 進行了大幅度的語法優化與類型系統擴充，推出了官方衍生語言「Luau」。" },
+            { q: "在 Studio 中，如果希望一個 3D 物件「可以被玩家穿透」，應該關閉該物件的哪一個關鍵屬性？", o: ["CanCollide", "Anchored", "Transparency"], a: 0, e: "CanCollide 屬性決定物體是否具備物理實體碰撞。將其設為 false 後，玩家與物體即可互相穿透。" },
+            { q: "Roblox 官方允許創作者將在遊戲內賺到的 Robux 依比例兌換為真實世界美金現金的計畫名稱為？", o: ["DevEx (Developer Exchange)", "Roblox Pay", "Creators Cash"], a: 0, e: "DevEx（開發者交易）是一項嚴格的官方計畫，達標的開發者可將帳戶內的虛擬幣申請兌換成真實貨幣。" },
+            { q: "回顧發展歷史，Roblox 公司（Roblox Corporation）正式將此平台對全球公開發布上線是在哪一年？", o: ["2006 年", "2010 年", "2002 年"], a: 0, e: "創辦人 David Baszucki 與 Erik Cassel 於 2004 年以 Beta 版測試，並在 2006 年正式將平台定名為 Roblox 上線。" },
+            { q: "在編寫 Studio 腳本時，若想讓方塊在「被玩家身體任何部位觸碰到的瞬間」觸發機關，應連接什麼事件？", o: [".Touched", ".Changed", ".Clicked"], a: 0, e: "BasePart 物件擁有的 `.Touched` 事件是檢測實體碰觸最常用、最核心的物理訊號監聽方法。" },
+            { q: "在 Roblox 正式誕生之前，創辦人團隊曾開發過一款二維的物理模擬教學軟體，這款前身軟體的名字是？", o: ["Interactive Physics", "Blockland", "Physics Builder"], a: 0, e: "David Baszucki 早期創辦了 MSC 公司並開發了 2D 物理模擬軟體《Interactive Physics》，這為後來 Roblox 的物理引擎奠定了思想基礎。" },
+            { q: "在 Luau 腳本架構中，語法 `game.Players.LocalPlayer` 只能在下列哪一種腳本類型中成功讀取並執行？", o: ["LocalScript (用戶端腳本)", "Script (伺服器腳本)", "ModuleScript (模組腳本)"], a: 0, e: "`LocalPlayer` 代表目前運行該客戶端程式碼的特定玩家，這在伺服器端（Server Script）是完全無法識別且會返回 nil 的。" },
+            { q: "Roblox 共同創辦人兼現任執行長 David Baszucki，在平台內廣為人知的官方代表帳號名稱是什麼？", o: ["Builderman", "RobloxMaster", "AdminKing"], a: 0, e: "David Baszucki 除了個人帳號外，早期註冊並用於發送全平台歡迎信、進行新手引導的化身帳號正是「Builderman」。" },
+            { q: "當我們在 Studio 中要製作「跨伺服器儲存玩家的金幣、等級或背包進度」時，必須調用哪一項官方系統服務？", o: ["DataStoreService", "ReplicatedStorage", "HttpService"], a: 0, e: "DataStoreService 是官方提供用來雲端永久儲存玩家資料數據的服務，也是做 RPG、大亨遊戲存檔的骨幹。" },
+            { q: "在處理客戶端（Client）與伺服器端（Server）之間的單向跨端網絡通訊時，最常利用哪一種物件來傳遞數據？", o: ["RemoteEvent (遠程事件)", "BindableEvent", "RemoteFunction"], a: 0, e: "RemoteEvent 專門用於 Server 和 Client 之間的非同步單向訊號傳遞；而 RemoteFunction 則適用於需要等待雙向回傳結果的場景。" },
+            { q: "在 Studio 坐標運算中，結構 `Vector3.new(0, 1, 0)` 在 3D 世界空間中代表了哪一個絕對方向？", o: ["正上方 (Up)", "正前方 (Forward)", "正右方 (Right)"], a: 0, e: "Vector3 代表三維空間向量（X, Y, Z）。在 Roblox 的坐標系中，Y 軸正向代表垂直往上的絕對空間方向。" },
+            { q: "為追求更高精細度與更擬真的動作骨骼表現，Roblox 於近年推出了哪一款新型高頭身比虛擬形象系統？", o: ["Rthro", "Blocky 2.0", "NeoAvatar"], a: 0, e: "Rthro 是官方推出具備更接近真人比例、細緻關節結構的頭像科技，有別於傳統方塊（Blocky）風格。" },
+            { q: "在 Studio 中拉出一個方塊後，如果沒有開啟哪一項物理屬性，在點擊執行遊戲後方塊會因為地心引力掉落地底？", o: ["Anchored (錨定)", "Locked", "Massless"], a: 0, e: "將物件的 `Anchored` 屬性勾選為 true，代表將該物體死死鎖定在 3D 空間的固定坐標，不再受重力或碰撞影響而產生位移。" },
+            { q: "為了防止無限迴圈造成遊戲伺服器當機、或者為了限制程式碼「每隔固定秒數才執行一次」，通常會在迴圈內加上什麼等待函式？", o: ["task.wait()", "delay()", "stop()"], a: 0, e: "使用 `task.wait(秒數)` 可以使執行緒暫時休眠。在新版標準中，`task.wait()` 比舊版的 `wait()` 具備更精準、更高能的性能調度。" },
+            { q: "在設計 UI（用戶介面）時，為了讓介面能自動適應手機、平板與 4K 螢幕而不發生錯位，UI 元件的大小尺寸應該優先使用什麼單位？", o: ["Scale (等比例相對單位)", "Offset (絕對像素單位)", "Pixel"], a: 0, e: "Scale 的數值範圍在 0 到 1 之間，代表佔據父容器的百分比，這才是確保跨裝置 RWD 完美縮放的最佳解法。" }
+        ];
+
+        /* ==========================================================================
+           4. 測驗控制核心邏輯 (JavaScript Logic)
+           ========================================================================== */
+        let currentQuizQuestions = []; // 當次測驗抽出的 15 題
+        let currentQuestionIndex = 0;   // 目前作答到第幾題
+        let userScore = 0;              // 累積總分
+        let currentShuffledOptions = [];// 當前題目的洗牌後選項陣列
+
+        // 隨機洗牌演算法 (Fisher-Yates Shuffle)
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // 初始化/組裝 15 題完整測驗
+        function initQuiz() {
+            // 複製原題庫避免破壞母資料
+            let easyCopy = [...easyQuestions];
+            let hardCopy = [...hardQuestions];
+
+            // 分別洗牌
+            shuffleArray(easyCopy);
+            shuffleArray(hardCopy);
+
+            // 抽題：前 10 題隨機基礎題 + 後 5 題隨機進階題
+            let selectedEasy = easyCopy.slice(0, 10);
+            let selectedHard = hardCopy.slice(0, 5);
+
+            // 組合
+            currentQuizQuestions = [...selectedEasy, ...selectedHard];
+            
+            // 重置進度與分數
+            currentQuestionIndex = 0;
+            userScore = 0;
+
+            // 隱藏結算畫面，顯示遊戲主體
+            document.getElementById("result-box").style.display = "none";
+            document.getElementById("quiz-box").style.display = "block";
+
+            // 載入第一道題目
+            loadQuestion();
+        }
+
+        // 載入當前題目到畫面上
+        function loadQuestion() {
+            // 隱藏下一題按鈕與解析面板
+            document.getElementById("next-btn").style.display = "none";
+            document.getElementById("explanation-box").style.display = "none";
+
+            const qData = currentQuizQuestions[currentQuestionIndex];
+
+            // 1. 更新進度提示
+            document.getElementById("current-question-num").innerText = currentQuestionIndex + 1;
+            document.getElementById("current-score").innerText = userScore;
+
+            // 2. 更新進度條
+            const progressPercent = ((currentQuestionIndex) / 15) * 100;
+            document.getElementById("progress-fill").style.width = `${progressPercent}%`;
+
+            // 3. 判斷難易度標籤
+            const badge = document.getElementById("difficulty-badge");
+            if (currentQuestionIndex < 10) {
+                badge.innerText = "基礎挑戰";
+                badge.className = "level-badge level-easy";
+            } else {
+                badge.innerText = "進階挑戰";
+                badge.className = "level-badge level-hard";
+            }
+
+            // 4. 渲染題目文字
+            document.getElementById("question-text").innerText = `${currentQuestionIndex + 1}. ${qData.q}`;
+
+            // 5. 選項處理與自動洗牌防作弊
+            // 建立帶有原始狀態標記的選項資料
+            let optionsWithMeta = qData.o.map((optionText, originalIdx) => {
+                return {
+                    text: optionText,
+                    isCorrect: originalIdx === qData.a // 原本在 index 0 的就是標準答案
+                };
+            });
+
+            // 將這三個選項順序全面打亂
+            currentShuffledOptions = shuffleArray(optionsWithMeta);
+
+            // 清空舊按鈕並動態生成全新選項
+            const optionsContainer = document.getElementById("options-list");
+            optionsContainer.innerHTML = "";
+
+            const prefixLetter = ["A", "B", "C"];
+            currentShuffledOptions.forEach((opt, idx) => {
+                const btn = document.createElement("button");
+                btn.className = "option-btn";
+                btn.innerHTML = `<span class="option-prefix">${prefixLetter[idx]}</span> <span class="opt-txt"></span>`;
+                // 安全注入純文字防止 XSS 注入
+                btn.querySelector(".opt-txt").innerText = opt.text;
+                
+                // 綁定點擊事件
+                btn.onclick = () => checkAnswer(idx);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        // 檢查使用者點選的選項
+        function checkAnswer(selectedIndex) {
+            const optionsContainer = document.getElementById("options-list");
+            const buttons = optionsContainer.getElementsByClassName("option-btn");
+            const qData = currentQuizQuestions[currentQuestionIndex];
+
+            // 立刻凍結，防止重複點擊
+            for (let i = 0; i < buttons.length; i++) {
+                buttons[i].disabled = true;
+            }
+
+            const userChoice = currentShuffledOptions[selectedIndex];
+            
+            // 亮出特效張力：找出正確答案的位置標示為金色/綠色
+            let correctShuffledIndex = -1;
+            for (let i = 0; i < currentShuffledOptions.length; i++) {
+                if (currentShuffledOptions[i].isCorrect) {
+                    correctShuffledIndex = i;
+                    break;
+                }
+            }
+            buttons[correctShuffledIndex].classList.add("correct-ans");
+
+            // 判斷玩家對錯
+            if (userChoice.isCorrect) {
+                // 答對：加 10 分
+                userScore += 10;
+                document.getElementById("current-score").innerText = userScore;
+            } else {
+                // 答錯：將玩家選錯的那個按鈕塗紅
+                buttons[selectedIndex].classList.add("wrong-ans");
+            }
+
+            // 6. 依洗牌後的位置顯示正確答案提示
+            const prefixLetter = ["A", "B", "C"];
+            const correctLetter = prefixLetter[correctShuffledIndex];
+
+            // 7. 顯示解答說明面板
+            const expBox = document.getElementById("explanation-box");
+            const expText = document.getElementById("explanation-text");
+            expText.innerText = `【正確答案為：${correctLetter}】 ${qData.e}`;
+            expBox.style.display = "block";
+
+            // 8. 顯示下一題按鈕引導前進
+            const nextBtn = document.getElementById("next-btn");
+            if (currentQuestionIndex === 14) {
+                nextBtn.innerText = "查看結算戰績 ➔";
+            } else {
+                nextBtn.innerText = "下一題 ➔";
+            }
+            nextBtn.style.display = "block";
+        }
+
+        // 前進到下一題或進入結算
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < 15) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        // 結算畫面顯示
+        function showResults() {
+            // 隱藏答題區，顯示結算區
+            document.getElementById("quiz-box").style.display = "none";
+            const resultBox = document.getElementById("result-box");
+            resultBox.style.display = "block";
+
+            // 填入最終分數
+            document.getElementById("final-score").innerText = userScore;
+
+            // 根據級距評分標準派發不同評語
+            const commentBox = document.getElementById("comment-box");
+            if (userScore >= 130) {
+                commentBox.innerHTML = `🏆 <span style="color:var(--success);">完美破案！你已經掌握大部分觀念。</span>`;
+            } else if (userScore >= 90) {
+                commentBox.innerHTML = `👍 <span style="color:var(--primary);">表現不錯！再複習幾個觀念，就能更穩。</span>`;
+            } else {
+                commentBox.innerHTML = `🧐 <span style="color:var(--error);">線索還有點混亂，重新挑戰一次，下一輪就能抓到關鍵重點。</span>`;
+            }
+        }
+
+        // 重新挑戰按鈕
+        function restartQuiz() {
+            initQuiz();
+        }
+
+        // 網頁載入完成時，自動點擊初始化開始
+        window.onload = function() {
+            initQuiz();
+        };
+    </script>
+</body>
+</html>
